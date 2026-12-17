@@ -2,10 +2,6 @@
 
 A beginner-friendly but professionally designed full-stack web app for managing **patients, doctors and appointments**, built with Next.js, Prisma and PostgreSQL (Neon).
 
-> **Demo only.** Use fictional data. This project is not secure or compliant enough for real patient data (see [Security and privacy limits](#security-and-privacy-limits)).
-
-New to all this? Start with **[BEGINNER_GUIDE.md](./BEGINNER_GUIDE.md)**. It explains every step from installing Node.js to deploying on Vercel, walks through the code, and contains 30 interview questions.
-
 ## Features
 
 - **Dashboard**: live statistics, today's appointments, upcoming appointments, a 7-day chart, status overview, recent registrations and quick actions. Every number comes from the database.
