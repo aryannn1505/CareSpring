@@ -113,6 +113,12 @@ Please run these yourself on first use:
 4. `npm run db:seed`, then log in and click through the pages.
 5. Create, edit and delete a patient, a doctor and an appointment, and try booking the same doctor at the same time twice.
 
+#Deployment on Vercel
+1. set `SHOW_DEMO_CREDENTIALS="false"` on any public deployment
+2. ADMIN email - admin@hospital.com
+3. ADMIN password - adminpass@123
+Note: This is only for learning purpose, not a professional website.
+
 ## License
 
 Free to use for learning and portfolio projects.
