@@ -1,0 +1,123 @@
+// Prisma schema = the blueprint of our database.
+// Prisma reads this file to (1) create tables and (2) generate a type-safe client.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // Pooled connection (used by the running app)
+  url       = env("DATABASE_URL")
+  // Direct connection (used by "prisma migrate" and seeding)
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------- Enums: a fixed list of allowed values ----------
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum BloodGroup {
+  A_POSITIVE
+  A_NEGATIVE
+  B_POSITIVE
+  B_NEGATIVE
+  AB_POSITIVE
+  AB_NEGATIVE
+  O_POSITIVE
+  O_NEGATIVE
+}
+
+enum DoctorAvailability {
+  AVAILABLE
+  ON_LEAVE
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+// ---------- Models: one model = one table ----------
+
+// Staff member who can log in to the dashboard.
+model AdminUser {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String // bcrypt hash, NEVER the real password
+  createdAt    DateTime @default(now())
+}
+
+model Patient {
+  id            String @id @default(cuid()) // internal primary key
+  // Auto-incrementing number. We show it as "PAT-0001" in the UI.
+  patientNumber Int    @unique @default(autoincrement())
+
+  fullName              String
+  dateOfBirth           DateTime
+  gender                Gender
+  phone                 String
+  email                 String     @unique
+  address               String
+  bloodGroup            BloodGroup
+  emergencyContactName  String
+  emergencyContactPhone String
+
+  registeredAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // One patient -> many appointments
+  appointments Appointment[]
+}
+
+model Doctor {
+  id           String @id @default(cuid())
+  // Shown in the UI as "DOC-0001"
+  doctorNumber Int    @unique @default(autoincrement())
+
+  fullName        String
+  specialization  String
+  qualification   String
+  experienceYears Int
+  phone           String
+  email           String             @unique
+  consultationFee Int // whole currency units, e.g. 800
+  availability    DoctorAvailability @default(AVAILABLE)
+  imageUrl        String? // optional profile picture link
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // One doctor -> many appointments
+  appointments Appointment[]
+}
+
+model Appointment {
+  id String @id @default(cuid())
+
+  // Foreign keys: each appointment points to exactly one patient and one doctor
+  patientId String
+  doctorId  String
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor    Doctor  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  // Stored as "wall-clock" time in UTC. See src/lib/dates.ts for why.
+  appointmentDate DateTime
+  reason          String
+  status          AppointmentStatus @default(SCHEDULED)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Indexes make common searches fast (e.g. "this doctor on this day")
+  @@index([doctorId, appointmentDate])
+  @@index([patientId])
+  @@index([appointmentDate])
+}
